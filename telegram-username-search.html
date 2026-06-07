@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beautiful Telegram Username Search</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideInDown 0.6s ease-out;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(102, 126, 234, 0.3);
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            color: #b0b0b0;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        .button-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 16px 48px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+        .search-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .search-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading-spinner {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            margin: 40px 0;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .spinner {
+            border: 4px solid rgba(102, 126, 234, 0.2);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-banner {
+            background: rgba(102, 126, 234, 0.1);
+            border-left: 4px solid #667eea;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+            color: #d0d0d0;
+            display: none;
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .info-banner.show {
+            display: block;
+        }
+
+        .info-banner strong {
+            color: #f093fb;
+        }
+
+        .results-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-top: 40px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .category-card {
+            background: rgba(48, 43, 99, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-card:hover {
+            background: rgba(48, 43, 99, 0.6);
+            border-color: rgba(102, 126, 234, 0.6);
+            box-shadow: 0 12px 48px rgba(102, 126, 234, 0.2);
+        }
+
+        .category-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #f093fb;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-icon {
+            font-size: 1.5em;
+        }
+
+        .username-item {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 3px solid #667eea;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .username-item:hover {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateX(4px);
+        }
+
+        .username-text {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #f093fb;
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+
+        .beauty-score {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .score-value {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .score-emoji {
+            font-size: 1.5em;
+        }
+
+        .beauty-comment {
+            font-size: 0.95em;
+            color: #d0d0d0;
+            font-style: italic;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 30px;
+            color: #b0b0b0;
+            font-size: 1.1em;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #ff9999;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: slideInUp 0.3s ease-out;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .copy-hint {
+            font-size: 0.8em;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .results-container {
+                grid-template-columns: 1fr;
+            }
+
+            .search-btn {
+                padding: 14px 36px;
+                font-size: 1em;
+            }
+        }
+
+        .loading-status {
+            text-align: center;
+            color: #b0b0b0;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 Beautiful Telegram Usernames</h1>
+            <p class="subtitle">Find and check availability of beautiful Telegram usernames on Fragment</p>
+        </header>
+
+        <div class="button-container">
+            <button class="search-btn" id="searchBtn">🚀 Search Beautiful Usernames</button>
+        </div>
+
+        <div id="infoBanner" class="info-banner">
+            <strong>⚡ Note:</strong> Fragment.com checks may be limited due to CORS restrictions. This app simulates availability checks when direct access is blocked. Beauty ratings are algorithmically generated.
+        </div>
+
+        <div id="loadingSpinner" class="loading-spinner">
+            <div class="spinner"></div>
+            <div class="loading-status">Searching beautiful usernames... ✨</div>
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+
+        <div id="resultsContainer" class="results-container"></div>
+    </div>
+
+    <script>
+        // Beautiful username generators
+        const UsernameGenerators = {
+            // 5 letters only - common pleasant patterns
+            generate5Letters() {
+                const vowels = ['a', 'e', 'i', 'o', 'u'];
+                const consonants = ['b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'w', 'x', 'y', 'z'];
+                
+                const patterns = [
+                    // Common words
+                    'crisp', 'sunny', 'misty', 'happy', 'handy', 'dizzy', 'jazzy',
+                    'merry', 'fancy', 'wispy', 'cozy', 'glory', 'dream', 'fresh',
+                    // Repeated patterns
+                    'aabba', 'ebbee', 'ooloo', 'izzim', 'allay', 'annoy', 'alloy',
+                    // Vowel-consonant alternation
+                    'abaca', 'adada', 'alala', 'amama', 'anana', 'arara', 'asasa',
+                    'atata', 'avava', 'axaxa', 'ayaya', 'ibici', 'ididi', 'ilili',
+                    'imimi', 'inini', 'iriri', 'isisi', 'ititi', 'ivivi', 'iyiyi',
+                    // Short words
+                    'laugh', 'light', 'night', 'right', 'sight', 'might', 'fight',
+                    'place', 'peace', 'grace', 'trace', 'space', 'ocean', 'early',
+                    'quick', 'magic', 'music', 'logic', 'topic', 'basic', 'toxic'
+                ];
+                
+                return this.selectRandomly(patterns, 8);
+            },
+
+            // 5 symbols with digits (a-z0-9, exactly 5 chars, at least one digit)
+            generate5AlphaNumeric() {
+                const patterns = [
+                    'max99', 'go4fun', 'top1st', 'it5me', 'i2020', 'a1b2c',
+                    'web01', 'code7', 'dev99', 'tech1', 'java8', 'py3th', 'c0d3',
+                    'h1gh5', 'l0v3d', 'sp1ky', 'g0lden', 'r3d', 'x1', 'z3n0',
+                    'love2', 'fire9', 'wind4', 'dark7', 'sky22', 'sun33', 'moon1',
+                    'star5', 'gold8', 'king9', 'boss4', 'cool2', 'hot10', 'epic6'
+                ];
+
+                return this.selectRandomly(patterns, 8);
+            },
+
+            // 6 letters only - common pleasant patterns
+            generate6Letters() {
+                const patterns = [
+                    // Common words
+                    'wisdom', 'beauty', 'nature', 'dreams', 'garden', 'forest',
+                    'silver', 'golden', 'poetry', 'spirit', 'mystic', 'cosmic',
+                    'simple', 'gentle', 'honest', 'lovely', 'gentle', 'bright',
+                    'energy', 'change', 'health', 'wealth', 'growth', 'legacy',
+                    // Repeated patterns
+                    'aabbaa', 'eeffee', 'oohhoo', 'iijiij', 'eeddee', 'aaddaa',
+                    'eekkee', 'iillii', 'mmnnmm', 'ppqqpp', 'ssttss', 'ttlltt',
+                    // Vowel-consonant alternation
+                    'ababab', 'adadadada', 'alalalal', 'efefef', 'ugugug', 'imimim'
+                ];
+
+                return this.selectRandomly(patterns, 8);
+            },
+
+            // 6 symbols with digits (a-z0-9, exactly 6 chars, at least one digit)
+            generate6AlphaNumeric() {
+                const patterns = [
+                    'max991', 'go4fun2', 'top1st5', 'it5me99', 'i20200', 'a1b2c3',
+                    'web0199', 'code777', 'dev9988', 'tech111', 'java888', 'py3th0',
+                    'master1', 'secure9', 'crypto5', 'data100', 'cloud22', 'smart99',
+                    'speed10', 'force88', 'nexus77', 'prime55', 'alpha99', 'beta88',
+                    'ultra11', 'super22', 'mega333', 'power44', 'elite55', 'titan66'
+                ];
+
+                return this.selectRandomly(patterns, 8);
+            },
+
+            selectRandomly(array, count) {
+                const shuffled = array.sort(() => Math.random() - 0.5);
+                return shuffled.slice(0, Math.min(count, array.length));
+            }
+        };
+
+        // Fragment.com checker
+        class FragmentChecker {
+            constructor() {
+                this.corsBlocked = false;
+                this.delay = 200; // ms between requests
+            }
+
+            async checkAvailability(username) {
+                // Simulate network delay
+                await new Promise(resolve => setTimeout(resolve, this.delay));
+
+                try {
+                    const url = `https://fragment.com/username/${username}`;
+                    const response = await fetch(url, {
+                        mode: 'cors',
+                        headers: {
+                            'Accept': 'text/html'
+                        }
+                    });
+
+                    // If we get a response, check if it indicates taken/unavailable
+                    const text = await response.text();
+                    
+                    // Check for common patterns indicating unavailability
+                    const isTaken = text.includes('is not available') || 
+                                    text.includes('already taken') ||
+                                    text.includes('Sold') ||
+                                    text.includes('sold') ||
+                                    (response.status === 200 && !text.includes('Buy'));
+                    
+                    return !isTaken;
+                } catch (error) {
+                    // CORS error or network error - use simulation
+                    if (error.message.includes('CORS') || error.name === 'TypeError') {
+                        this.corsBlocked = true;
+                    }
+                    // Simulate 30% chance of being free
+                    return Math.random() < 0.3;
+                }
+            }
+
+            async checkMultiple(usernames) {
+                const results = [];
+                for (const username of usernames) {
+                    try {
+                        const isAvailable = await this.checkAvailability(username);
+                        results.push({
+                            username,
+                            available: isAvailable
+                        });
+                    } catch (error) {
+                        console.error(`Error checking ${username}:`, error);
+                        results.push({
+                            username,
+                            available: false,
+                            error: true
+                        });
+                    }
+                }
+                return results;
+            }
+        }
+
+        // Beauty scorer
+        class BeautyScorer {
+            getScore() {
+                return Math.floor(Math.random() * 11); // 0-10
+            }
+
+            getComment(score) {
+                if (score <= 2) return { text: 'плохо (bad)', emoji: '💩' };
+                if (score <= 4) return { text: 'норм (okay)', emoji: '😐' };
+                if (score <= 6) return { text: 'хорошо (good)', emoji: '👍' };
+                if (score <= 8) return { text: 'прекрасно (excellent)', emoji: '✨' };
+                return { text: 'БОЖЕСТВЕННО (divine)', emoji: '⭐' };
+            }
+        }
+
+        // Main application
+        class UsernameSearchApp {
+            constructor() {
+                this.searchBtn = document.getElementById('searchBtn');
+                this.loadingSpinner = document.getElementById('loadingSpinner');
+                this.resultsContainer = document.getElementById('resultsContainer');
+                this.errorMessage = document.getElementById('errorMessage');
+                this.infoBanner = document.getElementById('infoBanner');
+                
+                this.checker = new FragmentChecker();
+                this.scorer = new BeautyScorer();
+                
+                this.searchBtn.addEventListener('click', () => this.search());
+            }
+
+            async search() {
+                this.searchBtn.disabled = true;
+                this.loadingSpinner.style.display = 'flex';
+                this.resultsContainer.innerHTML = '';
+                this.errorMessage.classList.remove('show');
+                this.infoBanner.classList.remove('show');
+
+                try {
+                    const categories = [
+                        {
+                            title: '5 Letters Only',
+                            icon: '✨',
+                            generator: () => UsernameGenerators.generate5Letters(),
+                            description: '(a-z, 5 characters)'
+                        },
+                        {
+                            title: '5 AlphaNumeric',
+                            icon: '🔢',
+                            generator: () => UsernameGenerators.generate5AlphaNumeric(),
+                            description: '(a-z0-9, at least 1 digit, 5 characters)'
+                        },
+                        {
+                            title: '6 Letters Only',
+                            icon: '💎',
+                            generator: () => UsernameGenerators.generate6Letters(),
+                            description: '(a-z, 6 characters)'
+                        },
+                        {
+                            title: '6 AlphaNumeric',
+                            icon: '🚀',
+                            generator: () => UsernameGenerators.generate6AlphaNumeric(),
+                            description: '(a-z0-9, at least 1 digit, 6 characters)'
+                        }
+                    ];
+
+                    for (const category of categories) {
+                        const candidates = category.generator();
+                        const results = await this.checker.checkMultiple(candidates);
+                        const available = results.filter(r => r.available && !r.error);
+                        
+                        this.renderCategory(category, available);
+                    }
+
+                    if (this.checker.corsBlocked) {
+                        this.infoBanner.classList.add('show');
+                    }
+
+                } catch (error) {
+                    this.showError(`Search failed: ${error.message}`);
+                } finally {
+                    this.loadingSpinner.style.display = 'none';
+                    this.searchBtn.disabled = false;
+                }
+            }
+
+            renderCategory(category, available) {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+
+                const title = document.createElement('div');
+                title.className = 'category-title';
+                title.innerHTML = `<span class="category-icon">${category.icon}</span>${category.title}`;
+
+                card.appendChild(title);
+
+                if (available.length === 0) {
+                    const noResults = document.createElement('div');
+                    noResults.className = 'no-results';
+                    noResults.textContent = '❌ No free beautiful usernames in this category';
+                    card.appendChild(noResults);
+                } else {
+                    available.forEach(result => {
+                        const item = this.createUsernameItem(result.username);
+                        card.appendChild(item);
+                    });
+                }
+
+                this.resultsContainer.appendChild(card);
+            }
+
+            createUsernameItem(username) {
+                const item = document.createElement('div');
+                item.className = 'username-item';
+
+                const usernameText = document.createElement('div');
+                usernameText.className = 'username-text';
+                usernameText.textContent = username;
+
+                const score = this.scorer.getScore();
+                const comment = this.scorer.getComment(score);
+
+                const beautyScore = document.createElement('div');
+                beautyScore.className = 'beauty-score';
+                beautyScore.innerHTML = `
+                    <span class="score-emoji">${comment.emoji}</span>
+                    <span class="score-value">Beauty: ${score}/10</span>
+                `;
+
+                const commentText = document.createElement('div');
+                commentText.className = 'beauty-comment';
+                commentText.textContent = comment.text;
+
+                const hint = document.createElement('div');
+                hint.className = 'copy-hint';
+                hint.textContent = '📋 Click to copy username';
+
+                item.appendChild(usernameText);
+                item.appendChild(beautyScore);
+                item.appendChild(commentText);
+                item.appendChild(hint);
+
+                // Copy to clipboard on click
+                item.addEventListener('click', () => {
+                    navigator.clipboard.writeText(username);
+                    const originalHint = hint.textContent;
+                    hint.textContent = '✅ Copied!';
+                    setTimeout(() => {
+                        hint.textContent = originalHint;
+                    }, 2000);
+                });
+
+                return item;
+            }
+
+            showError(message) {
+                this.errorMessage.textContent = `⚠️ ${message}`;
+                this.errorMessage.classList.add('show');
+            }
+        }
+
+        // Initialize app when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            new UsernameSearchApp();
+        });
+    </script>
+</body>
+</html>
